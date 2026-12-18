@@ -17,10 +17,18 @@ export default defineConfig({
 		description:
 			"Text shortcuts with / and # triggers for textarea and contenteditable fields.",
 		permissions: ["storage", "tabs", "downloads"],
+		// Public sheet export starts on docs.google.com and redirects to googleusercontent.com.
+		optional_host_permissions: [
+			"https://docs.google.com/spreadsheets/*",
+			"https://*.googleusercontent.com/export/*",
+		],
 		browser_specific_settings: {
 			gecko: {
 				id: "agent-assist@agent-assist.app",
 				strict_min_version: "109.0",
+				data_collection_permissions: {
+					required: ["none"],
+				},
 			},
 		},
 		action: {

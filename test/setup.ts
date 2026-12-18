@@ -20,6 +20,7 @@ const storageListeners = new Set<
 
 Object.defineProperty(globalThis, 'browser', {
   value: {
+    runtime: { id: 'test-extension' },
     storage: {
       local: {
         get: vi.fn(async () => ({})),

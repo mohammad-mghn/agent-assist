@@ -27,6 +27,11 @@ import {
 	parseTempExcel,
 	readExcelFile,
 } from "@/lib/excel-export-import";
+import {
+	fetchGoogleSheetWorkbook,
+	googleSheetsXlsxUrl,
+	requestGoogleSheetsPermission,
+} from "@/lib/google-sheet";
 import { cn } from "@/lib/utils";
 import { useUiLocale } from "@/hooks/use-ui-locale";
 import type { AppData } from "@/shared/types";
@@ -126,6 +131,77 @@ export function RightSidebar({
 		}
 	};
 
+	const acceptPermanentExcel = async (
+		buffer: ArrayBuffer,
+		invalidMessage: string,
+	) => {
+		const parsed = await parsePermanentExcel(buffer);
+		if (!parsed.success) {
+			if (parsed.error === "no_valid_rows") {
+				toast.error(t("toast.noValidImportRows"));
+				return;
+			}
+			toast.error(invalidMessage);
+			return;
+		}
+		const skippedCount = parsed.skippedRows.length;
+		if (hasPermanentImportData(data)) {
+			onImportDialogChange({
+				open: true,
+				type: "permanent",
+				payload: parsed.data,
+				skippedRows: skippedCount,
+			});
+			return;
+		}
+		onImportPermanent(parsed.data, false, skippedCount);
+	};
+
+	const acceptTempExcel = async (buffer: ArrayBuffer, invalidMessage: string) => {
+		const parsed = await parseTempExcel(buffer);
+		if (!parsed.success) {
+			if (parsed.error === "no_valid_rows") {
+				toast.error(t("toast.noValidImportRows"));
+				return;
+			}
+			toast.error(invalidMessage);
+			return;
+		}
+		const skippedCount = parsed.skippedRows.length;
+		if (hasTempImportData(data)) {
+			onImportDialogChange({
+				open: true,
+				type: "temp",
+				payload: parsed.data,
+				skippedRows: skippedCount,
+			});
+			return;
+		}
+		onImportTemp(parsed.data, false, skippedCount);
+	};
+
+	const loadGoogleSheet = async (url: string): Promise<ArrayBuffer | null> => {
+		if (!googleSheetsXlsxUrl(url)) {
+			toast.error(t("toast.invalidGoogleSheetUrl"));
+			return null;
+		}
+		const granted = await requestGoogleSheetsPermission();
+		if (!granted) {
+			toast.error(t("toast.googleSheetPermissionDenied"));
+			return null;
+		}
+		const fetched = await fetchGoogleSheetWorkbook(url);
+		if (!fetched.ok) {
+			toast.error(
+				fetched.error === "invalid_url"
+					? t("toast.invalidGoogleSheetUrl")
+					: t("toast.googleSheetUnavailable"),
+			);
+			return null;
+		}
+		return fetched.buffer;
+	};
+
 	const handlePermImport = async (file: File) => {
 		if (format === "json") {
 			const raw = await readJsonFile(file);
@@ -147,26 +223,7 @@ export function RightSidebar({
 		}
 
 		const buffer = await readExcelFile(file);
-		const parsed = await parsePermanentExcel(buffer);
-		if (!parsed.success) {
-			if (parsed.error === "no_valid_rows") {
-				toast.error(t("toast.noValidImportRows"));
-				return;
-			}
-			toast.error(t("toast.invalidPermanentExcel"));
-			return;
-		}
-		const skippedCount = parsed.skippedRows.length;
-		if (hasPermanentImportData(data)) {
-			onImportDialogChange({
-				open: true,
-				type: "permanent",
-				payload: parsed.data,
-				skippedRows: skippedCount,
-			});
-			return;
-		}
-		onImportPermanent(parsed.data, false, skippedCount);
+		await acceptPermanentExcel(buffer, t("toast.invalidPermanentExcel"));
 	};
 
 	const handleTempImport = async (file: File) => {
@@ -190,26 +247,27 @@ export function RightSidebar({
 		}
 
 		const buffer = await readExcelFile(file);
-		const parsed = await parseTempExcel(buffer);
-		if (!parsed.success) {
-			if (parsed.error === "no_valid_rows") {
-				toast.error(t("toast.noValidImportRows"));
-				return;
-			}
-			toast.error(t("toast.invalidTempExcel"));
-			return;
+		await acceptTempExcel(buffer, t("toast.invalidTempExcel"));
+	};
+
+	const handlePermSheetImport = async (url: string) => {
+		try {
+			const buffer = await loadGoogleSheet(url);
+			if (!buffer) return;
+			await acceptPermanentExcel(buffer, t("toast.invalidPermanentSheet"));
+		} catch {
+			toast.error(t("toast.importFailed"));
 		}
-		const skippedCount = parsed.skippedRows.length;
-		if (hasTempImportData(data)) {
-			onImportDialogChange({
-				open: true,
-				type: "temp",
-				payload: parsed.data,
-				skippedRows: skippedCount,
-			});
-			return;
+	};
+
+	const handleTempSheetImport = async (url: string) => {
+		try {
+			const buffer = await loadGoogleSheet(url);
+			if (!buffer) return;
+			await acceptTempExcel(buffer, t("toast.invalidTempSheet"));
+		} catch {
+			toast.error(t("toast.importFailed"));
 		}
-		onImportTemp(parsed.data, false, skippedCount);
 	};
 
 	const jsonAccept = ".json,application/json";
@@ -253,6 +311,8 @@ export function RightSidebar({
 				}
 				onImportTempFile={(file) => void handleTempImport(file)}
 				onInvalidImportFile={handleInvalidImportFile}
+				onImportPermanentSheet={handlePermSheetImport}
+				onImportTempSheet={handleTempSheetImport}
 			/>
 
 			<input

@@ -70,6 +70,12 @@ export const fa: TranslationMap = {
 	"right.importExcel": "ورود اکسل",
 	"right.importDropHint": "یا فایل را اینجا بکشید و رها کنید",
 	"right.importDropActive": "فایل را رها کنید تا وارد شود",
+	"right.googleSheetLabel": "پیوند Google Sheets",
+	"right.googleSheetPlaceholder": "https://docs.google.com/spreadsheets/…",
+	"right.googleSheetHint":
+		"هر کسی که پیوند را دارد باید بتواند برگه را ببیند و ستون‌ها باید مثل قالب اکسل باشند. مرورگر برای دانلود از Google اجازه می‌خواهد.",
+	"right.importPermanentSheet": "ورود شیت دائمی",
+	"right.importTempSheet": "ورود شیت موقت",
 	"right.testTitle": "آزمایش تایپ",
 	"right.testHint": "اینجا / یا # را امتحان کنید",
 	"right.testPlaceholder": "برای آزمایش میانبرها / یا # را تایپ کنید…",
@@ -109,6 +115,13 @@ export const fa: TranslationMap = {
 	"toast.invalidTempJson": "فایل JSON موقت نامعتبر است",
 	"toast.invalidPermanentExcel": "فایل اکسل دائمی نامعتبر است",
 	"toast.invalidTempExcel": "فایل اکسل موقت نامعتبر است",
+	"toast.invalidGoogleSheetUrl": "یک پیوند Google Sheets وارد کنید",
+	"toast.googleSheetUnavailable":
+		"خواندن این برگه ممکن نشد. آن را طوری به اشتراک بگذارید که هر کسی با پیوند بتواند ببیند، سپس دوباره تلاش کنید.",
+	"toast.googleSheetPermissionDenied":
+		"برای ورود این پیوند، دسترسی به Google Sheets را بدهید",
+	"toast.invalidPermanentSheet": "این Google Sheet با قالب دائمی هم‌خوان نیست",
+	"toast.invalidTempSheet": "این Google Sheet با قالب موقت هم‌خوان نیست",
 	"toast.invalidImportFileType":
 		"این نوع فایل برای قالب انتخاب‌شده پشتیبانی نمی‌شود",
 	"toast.exportFailed": "خروجی گرفتن ناموفق بود",

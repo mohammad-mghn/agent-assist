@@ -34,6 +34,16 @@ type PermanentColumns = {
   scCategory: number;
 };
 
+type LocatedColumns = {
+  catName: number;
+  scName: number;
+  scTrigger: number;
+  scContent: number;
+  scCategory: number;
+};
+
+const HEADER_SCAN_LIMIT = 40;
+
 const PERM: PermanentColumns = {
   catName: 1,
   spacerStart: 2,
@@ -41,15 +51,6 @@ const PERM: PermanentColumns = {
   scTrigger: 3 + PERM_SPACER_COUNT,
   scContent: 4 + PERM_SPACER_COUNT,
   scCategory: 5 + PERM_SPACER_COUNT,
-};
-
-const LEGACY_PERM: PermanentColumns = {
-  catName: 1,
-  spacerStart: 3,
-  scName: 3 + PERM_SPACER_COUNT,
-  scTrigger: 4 + PERM_SPACER_COUNT,
-  scContent: 5 + PERM_SPACER_COUNT,
-  scCategory: 6 + PERM_SPACER_COUNT,
 };
 
 const TEMP = {
@@ -89,14 +90,6 @@ function normalizeDisplayText(text: string): string {
 
 function normalizeCategoryKey(name: string): string {
   return normalizeDisplayText(name).toLowerCase();
-}
-
-function permanentColumnsForSheet(sheet: ExcelJS.Worksheet): PermanentColumns {
-  const header = sheet.getRow(1);
-  if (headerMatches(header.getCell(2), 'Color')) {
-    return LEGACY_PERM;
-  }
-  return PERM;
 }
 
 function rawCellText(cell: ExcelJS.Cell): string {
@@ -288,7 +281,7 @@ function sheetMaxRow(sheet: ExcelJS.Worksheet): number {
 
 function readPermanentCategories(
   sheet: ExcelJS.Worksheet,
-  columns: PermanentColumns,
+  columns: LocatedColumns,
 ): {
   categories: ExportCategory[];
   skippedRows: SkippedImportRow[];
@@ -319,7 +312,7 @@ function readPermanentCategories(
 function readPermanentShortcuts(
   sheet: ExcelJS.Worksheet,
   categories: ExportCategory[],
-  columns: PermanentColumns,
+  columns: LocatedColumns,
 ): {
   shortcuts: Shortcut[];
   skippedRows: SkippedImportRow[];
@@ -379,7 +372,10 @@ function readPermanentShortcuts(
   return { shortcuts, skippedRows };
 }
 
-function readTempShortcuts(sheet: ExcelJS.Worksheet): {
+function readTempShortcuts(
+  sheet: ExcelJS.Worksheet,
+  columns: Pick<LocatedColumns, 'scName' | 'scTrigger' | 'scContent'>,
+): {
   shortcuts: Shortcut[];
   skippedRows: SkippedImportRow[];
 } {
@@ -389,11 +385,11 @@ function readTempShortcuts(sheet: ExcelJS.Worksheet): {
 
   for (let rowIndex = 2; rowIndex <= maxRow; rowIndex++) {
     const row = sheet.getRow(rowIndex);
-    const name = cellText(row.getCell(TEMP.scName));
+    const name = cellText(row.getCell(columns.scName));
     if (!name) continue;
 
-    const trigger = cellText(row.getCell(TEMP.scTrigger));
-    const content = cellContentText(row.getCell(TEMP.scContent));
+    const trigger = cellText(row.getCell(columns.scTrigger));
+    const content = cellContentText(row.getCell(columns.scContent));
 
     if (!trigger) {
       skippedRows.push({ row: rowIndex, reason: 'missing_shortcut' });
@@ -432,36 +428,61 @@ function headerMatches(cell: ExcelJS.Cell, expected: string): boolean {
   return normalizeDisplayText(cellText(cell)).toLowerCase() === expected.toLowerCase();
 }
 
-function isPermanentHeaderRow(
+function columnIndexForHeader(
   sheet: ExcelJS.Worksheet,
-  columns: PermanentColumns,
-): boolean {
+  label: string,
+): number | null {
   const header = sheet.getRow(1);
-  return (
-    headerMatches(header.getCell(columns.catName), 'Category Name') &&
-    headerMatches(header.getCell(columns.scName), 'Display Name') &&
-    headerMatches(header.getCell(columns.scTrigger), 'Shortcut') &&
-    headerMatches(header.getCell(columns.scContent), 'Insert Text') &&
-    headerMatches(header.getCell(columns.scCategory), 'Category')
-  );
+  for (let col = 1; col <= HEADER_SCAN_LIMIT; col++) {
+    if (headerMatches(header.getCell(col), label)) return col;
+  }
+  return null;
 }
 
-function isTempHeaderRow(sheet: ExcelJS.Worksheet): boolean {
-  const header = sheet.getRow(1);
-  return (
-    headerMatches(header.getCell(TEMP.scName), 'Display Name') &&
-    headerMatches(header.getCell(TEMP.scTrigger), 'Shortcut') &&
-    headerMatches(header.getCell(TEMP.scContent), 'Insert Text') &&
-    !headerMatches(header.getCell(PERM.catName), 'Category Name')
-  );
+function permanentReadColumns(sheet: ExcelJS.Worksheet): LocatedColumns | null {
+  const catName = columnIndexForHeader(sheet, 'Category Name');
+  const scName = columnIndexForHeader(sheet, 'Display Name');
+  const scTrigger = columnIndexForHeader(sheet, 'Shortcut');
+  const scContent = columnIndexForHeader(sheet, 'Insert Text');
+  const scCategory = columnIndexForHeader(sheet, 'Category');
+  if (
+    catName == null ||
+    scName == null ||
+    scTrigger == null ||
+    scContent == null ||
+    scCategory == null
+  ) {
+    return null;
+  }
+  const indexes = [catName, scName, scTrigger, scContent, scCategory];
+  if (new Set(indexes).size !== indexes.length) return null;
+  return { catName, scName, scTrigger, scContent, scCategory };
 }
 
-function findSheetByHeader(
+function tempReadColumns(
+  sheet: ExcelJS.Worksheet,
+): Pick<LocatedColumns, 'scName' | 'scTrigger' | 'scContent'> | null {
+  if (columnIndexForHeader(sheet, 'Category Name') != null) return null;
+  const scName = columnIndexForHeader(sheet, 'Display Name');
+  const scTrigger = columnIndexForHeader(sheet, 'Shortcut');
+  const scContent = columnIndexForHeader(sheet, 'Insert Text');
+  if (scName == null || scTrigger == null || scContent == null) return null;
+  const indexes = [scName, scTrigger, scContent];
+  if (new Set(indexes).size !== indexes.length) return null;
+  return { scName, scTrigger, scContent };
+}
+
+function findSheet(
   workbook: ExcelJS.Workbook,
-  matchesHeader: (sheet: ExcelJS.Worksheet) => boolean,
+  preferredNames: string[],
+  matches: (sheet: ExcelJS.Worksheet) => boolean,
 ): ExcelJS.Worksheet | undefined {
+  for (const name of preferredNames) {
+    const sheet = workbook.getWorksheet(name);
+    if (sheet && matches(sheet)) return sheet;
+  }
   for (const sheet of workbook.worksheets) {
-    if (matchesHeader(sheet)) return sheet;
+    if (matches(sheet)) return sheet;
   }
   return undefined;
 }
@@ -469,27 +490,15 @@ function findSheetByHeader(
 function findPermanentSheet(
   workbook: ExcelJS.Workbook,
 ): ExcelJS.Worksheet | undefined {
-  const current = workbook.getWorksheet(PERMANENT_SHEET);
-  if (current && isPermanentHeaderRow(current, permanentColumnsForSheet(current))) {
-    return current;
-  }
-  for (const name of LEGACY_PERMANENT_SHEETS) {
-    const sheet = workbook.getWorksheet(name);
-    if (sheet && isPermanentHeaderRow(sheet, permanentColumnsForSheet(sheet))) {
-      return sheet;
-    }
-  }
-  for (const sheet of workbook.worksheets) {
-    const columns = permanentColumnsForSheet(sheet);
-    if (isPermanentHeaderRow(sheet, columns)) return sheet;
-  }
-  return undefined;
+  return findSheet(
+    workbook,
+    [PERMANENT_SHEET, ...LEGACY_PERMANENT_SHEETS],
+    (sheet) => permanentReadColumns(sheet) != null,
+  );
 }
 
 function getTempSheet(workbook: ExcelJS.Workbook): ExcelJS.Worksheet | undefined {
-  const current = workbook.getWorksheet(TEMP_SHEET);
-  if (current) return current;
-  return findSheetByHeader(workbook, isTempHeaderRow);
+  return findSheet(workbook, [TEMP_SHEET], (sheet) => tempReadColumns(sheet) != null);
 }
 
 export async function parsePermanentExcel(
@@ -501,7 +510,10 @@ export async function parsePermanentExcel(
     if (!sheet) {
       return { success: false, error: 'missing_sheet' };
     }
-    const columns = permanentColumnsForSheet(sheet);
+    const columns = permanentReadColumns(sheet);
+    if (!columns) {
+      return { success: false, error: 'missing_sheet' };
+    }
     const { categories, skippedRows: skippedCategories } =
       readPermanentCategories(sheet, columns);
     const {
@@ -540,7 +552,11 @@ export async function parseTempExcel(
     if (!sheet) {
       return { success: false, error: 'missing_sheet' };
     }
-    const { shortcuts, skippedRows } = readTempShortcuts(sheet);
+    const columns = tempReadColumns(sheet);
+    if (!columns) {
+      return { success: false, error: 'missing_sheet' };
+    }
+    const { shortcuts, skippedRows } = readTempShortcuts(sheet, columns);
 
     if (shortcuts.length === 0 && skippedRows.length > 0) {
       return { success: false, error: 'no_valid_rows', skippedRows };

@@ -69,6 +69,12 @@ export const enUS: TranslationMap = {
 	"right.importExcel": "Import Excel",
 	"right.importDropHint": "Or drag and drop a file here",
 	"right.importDropActive": "Drop file to import",
+	"right.googleSheetLabel": "Google Sheets link",
+	"right.googleSheetPlaceholder": "https://docs.google.com/spreadsheets/…",
+	"right.googleSheetHint":
+		"Anyone with the link must be able to view the sheet, and the columns must match the Excel template. Your browser will ask to download it from Google.",
+	"right.importPermanentSheet": "Import permanent sheet",
+	"right.importTempSheet": "Import temp sheet",
 	"right.testTitle": "Test typing",
 	"right.testHint": "Try / or # triggers here",
 	"right.testPlaceholder": "Type / or # to test shortcuts…",
@@ -108,6 +114,15 @@ export const enUS: TranslationMap = {
 	"toast.invalidTempJson": "Invalid temp JSON file",
 	"toast.invalidPermanentExcel": "Invalid permanent Excel file",
 	"toast.invalidTempExcel": "Invalid temp Excel file",
+	"toast.invalidGoogleSheetUrl": "Paste a Google Sheets link",
+	"toast.googleSheetUnavailable":
+		"Could not read that sheet. Share it so anyone with the link can view it, then try again.",
+	"toast.googleSheetPermissionDenied":
+		"Allow Google Sheets access to import that link",
+	"toast.invalidPermanentSheet":
+		"That Google Sheet does not match the permanent template",
+	"toast.invalidTempSheet":
+		"That Google Sheet does not match the temp template",
 	"toast.invalidImportFileType":
 		"That file type is not supported for the selected format",
 	"toast.exportFailed": "Export failed",

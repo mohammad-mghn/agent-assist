@@ -73,6 +73,12 @@ export const tr: TranslationMap = {
 	"right.importExcel": "Excel içe aktar",
 	"right.importDropHint": "Veya dosyayı buraya sürükleyip bırakın",
 	"right.importDropActive": "İçe aktarmak için dosyayı bırakın",
+	"right.googleSheetLabel": "Google Sheets bağlantısı",
+	"right.googleSheetPlaceholder": "https://docs.google.com/spreadsheets/…",
+	"right.googleSheetHint":
+		"Bağlantıya sahip herkes sayfayı görebilmeli ve sütunlar Excel şablonuyla aynı olmalı. Tarayıcı, Google'dan indirmek için izin ister.",
+	"right.importPermanentSheet": "Kalıcı sayfayı içe aktar",
+	"right.importTempSheet": "Geçici sayfayı içe aktar",
 	"right.testTitle": "Yazmayı test et",
 	"right.testHint": "Burada / veya # tetikleyicilerini deneyin",
 	"right.testPlaceholder": "Kısayolları test etmek için / veya # yazın…",
@@ -112,6 +118,13 @@ export const tr: TranslationMap = {
 	"toast.invalidTempJson": "Geçersiz geçici JSON dosyası",
 	"toast.invalidPermanentExcel": "Geçersiz kalıcı Excel dosyası",
 	"toast.invalidTempExcel": "Geçersiz geçici Excel dosyası",
+	"toast.invalidGoogleSheetUrl": "Bir Google Sheets bağlantısı yapıştırın",
+	"toast.googleSheetUnavailable":
+		"Bu sayfa okunamadı. Bağlantıya sahip herkesin görebileceği şekilde paylaşın ve yeniden deneyin.",
+	"toast.googleSheetPermissionDenied":
+		"Bu bağlantıyı içe aktarmak için Google Sheets erişimine izin verin",
+	"toast.invalidPermanentSheet": "Bu Google Sheet kalıcı şablonla eşleşmiyor",
+	"toast.invalidTempSheet": "Bu Google Sheet geçici şablonla eşleşmiyor",
 	"toast.invalidImportFileType":
 		"Bu dosya türü seçili biçim için desteklenmiyor",
 	"toast.exportFailed": "Dışa aktarma başarısız",

@@ -70,6 +70,12 @@ export const ar: TranslationMap = {
 	"right.importExcel": "استيراد Excel",
 	"right.importDropHint": "أو اسحب الملف وأفلته هنا",
 	"right.importDropActive": "أفلت الملف للاستيراد",
+	"right.googleSheetLabel": "رابط Google Sheets",
+	"right.googleSheetPlaceholder": "https://docs.google.com/spreadsheets/…",
+	"right.googleSheetHint":
+		"يجب أن يتمكن أي شخص لديه الرابط من عرض الجدول، وأن تطابق الأعمدة قالب Excel. سيطلب المتصفح الإذن لتنزيله من Google.",
+	"right.importPermanentSheet": "استيراد الجدول الدائم",
+	"right.importTempSheet": "استيراد الجدول المؤقت",
 	"right.testTitle": "اختبار الكتابة",
 	"right.testHint": "جرّب / أو # هنا",
 	"right.testPlaceholder": "اكتب / أو # لاختبار الاختصارات…",
@@ -109,6 +115,13 @@ export const ar: TranslationMap = {
 	"toast.invalidTempJson": "ملف JSON مؤقت غير صالح",
 	"toast.invalidPermanentExcel": "ملف Excel دائم غير صالح",
 	"toast.invalidTempExcel": "ملف Excel مؤقت غير صالح",
+	"toast.invalidGoogleSheetUrl": "ألصق رابط Google Sheets",
+	"toast.googleSheetUnavailable":
+		"تعذر قراءة هذا الجدول. شاركه بحيث يتمكن أي شخص لديه الرابط من عرضه، ثم أعد المحاولة.",
+	"toast.googleSheetPermissionDenied":
+		"اسمح بالوصول إلى Google Sheets لاستيراد هذا الرابط",
+	"toast.invalidPermanentSheet": "جدول Google هذا لا يطابق قالب البيانات الدائمة",
+	"toast.invalidTempSheet": "جدول Google هذا لا يطابق قالب البيانات المؤقتة",
 	"toast.invalidImportFileType":
 		"نوع الملف هذا غير مدعوم للتنسيق المحدد",
 	"toast.exportFailed": "فشل التصدير",

@@ -72,7 +72,7 @@ Group permanent shortcuts into color-coded categories. Browse and edit from acco
 
 ### Backup and share
 
-Export permanent and temp data as separate JSON files. Import libraries from teammates, restore backups, or ship starter packs to new agents. Sample files live in [`examples/`](examples/).
+Export permanent and temp data as separate JSON or Excel files. Import libraries from a file or from a Google Sheets link that anyone with the link can view. Sample files live in [`examples/`](examples/).
 
 ### Built-in test panel
 
@@ -98,7 +98,7 @@ Chrome, Edge, Brave, and Opera (MV3), plus Firefox (MV2).
 2. Toggle **Trigger** in the left sidebar to enable or disable in-page shortcuts.
 3. Create **categories**, then add **permanent** (`/`) or **temp** (`#`) shortcuts in the center form.
 4. Browse and edit shortcuts from the left sidebar accordions.
-5. **Export** or **import** JSON from the right panel to back up or share libraries.
+5. **Export** or **import** JSON or Excel from the right panel, or paste a Google Sheets link on the Excel tab.
 6. Test triggers in the built-in textarea on the right.
 
 Sample import files:

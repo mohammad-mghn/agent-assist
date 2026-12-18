@@ -11,7 +11,9 @@ import {
 } from '@/lib/excel-export-import';
 import { createSampleAppData } from '@/test/fixtures/app-data';
 import {
+  buildAdjacentColumnWorkbook,
   buildInvalidExcelBuffer,
+  buildLegacyColorPermanentBuffer,
   buildPermanentExcelBuffer,
   buildTempExcelBuffer,
 } from '@/test/helpers/excel-builders';
@@ -75,6 +77,31 @@ describe('excel-export-import', () => {
       expect(tempParsed.data.shortcuts[0]?.content).toBe(
         'First line\nSecond line\nThird line',
       );
+    }
+  });
+
+  it('reads permanent and temp sheets whose columns sit next to each other', async () => {
+    const bytes = await buildAdjacentColumnWorkbook();
+    const permanentParsed = await parsePermanentExcel(bytes);
+    expect(permanentParsed.success).toBe(true);
+    if (permanentParsed.success) {
+      expect(permanentParsed.data.categories[0]?.name).toBe('Support');
+      expect(permanentParsed.data.shortcuts[0]?.shortcut).toBe('reply');
+      expect(permanentParsed.data.shortcuts[0]?.content).toBe('Thanks');
+    }
+
+    const tempParsed = await parseTempExcel(bytes);
+    expect(tempParsed.success).toBe(true);
+    if (tempParsed.success) {
+      expect(tempParsed.data.shortcuts[0]?.shortcut).toBe('note');
+    }
+  });
+
+  it('reads a legacy permanent sheet that still has a color column', async () => {
+    const parsed = await parsePermanentExcel(await buildLegacyColorPermanentBuffer());
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.shortcuts[0]?.content).toBe('Thanks');
     }
   });
 

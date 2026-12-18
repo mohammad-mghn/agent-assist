@@ -96,6 +96,54 @@ export async function buildTempExcelBuffer(
     : new Uint8Array(buffer as ArrayLike<number>).buffer;
 }
 
+function toArrayBuffer(buffer: ArrayBuffer | ArrayLike<number>): ArrayBuffer {
+  if (buffer instanceof ArrayBuffer) return buffer;
+  const view = new Uint8Array(buffer);
+  return view.buffer.slice(
+    view.byteOffset,
+    view.byteOffset + view.byteLength,
+  ) as ArrayBuffer;
+}
+
+export async function buildAdjacentColumnWorkbook(): Promise<ArrayBuffer> {
+  const workbook = new ExcelJS.Workbook();
+  const permanent = workbook.addWorksheet('Sheet1');
+  permanent.getRow(1).values = [
+    'Category Name',
+    'Display Name',
+    'Shortcut',
+    'Insert Text',
+    'Category',
+  ];
+  permanent.getRow(2).values = ['Support', 'Reply', 'reply', 'Thanks', 'Support'];
+
+  const temp = workbook.addWorksheet('Notes');
+  temp.getRow(1).values = ['Display Name', 'Shortcut', 'Insert Text'];
+  temp.getRow(2).values = ['Quick note', 'note', 'Remember to follow up.'];
+
+  return toArrayBuffer(await workbook.xlsx.writeBuffer());
+}
+
+export async function buildLegacyColorPermanentBuffer(): Promise<ArrayBuffer> {
+  const workbook = new ExcelJS.Workbook();
+  const sheet = workbook.addWorksheet('Permanent');
+  const header = sheet.getRow(1);
+  header.getCell(1).value = 'Category Name';
+  header.getCell(2).value = 'Color';
+  header.getCell(8).value = 'Display Name';
+  header.getCell(9).value = 'Shortcut';
+  header.getCell(10).value = 'Insert Text';
+  header.getCell(11).value = 'Category';
+  const row = sheet.getRow(2);
+  row.getCell(1).value = 'Support';
+  row.getCell(2).value = '#ff0000';
+  row.getCell(8).value = 'Reply';
+  row.getCell(9).value = 'reply';
+  row.getCell(10).value = 'Thanks';
+  row.getCell(11).value = 'Support';
+  return toArrayBuffer(await workbook.xlsx.writeBuffer());
+}
+
 export async function buildInvalidExcelBuffer(): Promise<ArrayBuffer> {
   const workbook = new ExcelJS.Workbook();
   const sheet = workbook.addWorksheet('Wrong');

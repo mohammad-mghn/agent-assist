@@ -72,6 +72,12 @@ export const ku: TranslationMap = {
 	"right.importExcel": "هاوردەی Excel",
 	"right.importDropHint": "یان فایلەکە بکێشە و لێرە دایبنێ",
 	"right.importDropActive": "فایلەکە دابنێ بۆ هاوردەکردن",
+	"right.googleSheetLabel": "بەستەری Google Sheets",
+	"right.googleSheetPlaceholder": "https://docs.google.com/spreadsheets/…",
+	"right.googleSheetHint":
+		"دەبێت هەر کەسێک بەستەرەکەی هەبێت بتوانێت شیتەکە ببینێت و ستوونەکان وەک قاڵبی Excel بن. وێبگەڕەکە بۆ داگرتن لە Google مۆڵەت دەخوازێت.",
+	"right.importPermanentSheet": "هاوردەی شیتی هەمیشەیی",
+	"right.importTempSheet": "هاوردەی شیتی کاتی",
 	"right.testTitle": "تاقیکردنەوەی نووسین",
 	"right.testHint": "لێرە / یان # تاقی بکەوە",
 	"right.testPlaceholder": "بۆ تاقیکردن / یان # بنووسە…",
@@ -111,6 +117,13 @@ export const ku: TranslationMap = {
 	"toast.invalidTempJson": "فایلی JSONی کاتی نادروستە",
 	"toast.invalidPermanentExcel": "فایلی Excelی هەمیشەیی نادروستە",
 	"toast.invalidTempExcel": "فایلی Excelی کاتی نادروستە",
+	"toast.invalidGoogleSheetUrl": "بەستەرێکی Google Sheets دابنێ",
+	"toast.googleSheetUnavailable":
+		"نەتوانرا ئەم شیتە بخوێنرێتەوە. وەک «هەر کەسێک بەستەرەکەی هەبێت» هاوبەشی بکە و دووبارە هەوڵبدە.",
+	"toast.googleSheetPermissionDenied":
+		"بۆ هاوردەکردنی ئەم بەستەرە، مۆڵەتی Google Sheets بدە",
+	"toast.invalidPermanentSheet": "ئەم Google Sheet ـە لەگەڵ قاڵبی هەمیشەیی ناگونجێت",
+	"toast.invalidTempSheet": "ئەم Google Sheet ـە لەگەڵ قاڵبی کاتی ناگونجێت",
 	"toast.invalidImportFileType":
 		"ئەم جۆرە فایلە بۆ فۆرماتی هەڵبژێردراو پشتگیری ناکرێت",
 	"toast.exportFailed": "هەناردە سەرکەوتوو نەبوو",

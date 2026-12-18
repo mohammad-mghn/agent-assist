@@ -3,6 +3,7 @@ import {
   FormatTabs,
   type ExportFormat,
 } from '@/components/sidebar/right/FormatTabs';
+import { GoogleSheetImport } from '@/components/sidebar/right/GoogleSheetImport';
 import { useUiLocale } from '@/hooks/use-ui-locale';
 
 interface DataExportBoxProps {
@@ -18,6 +19,8 @@ interface DataExportBoxProps {
   onImportTemp: () => void;
   onImportTempFile: (file: File) => void;
   onInvalidImportFile: () => void;
+  onImportPermanentSheet: (url: string) => Promise<void>;
+  onImportTempSheet: (url: string) => Promise<void>;
 }
 
 export function DataExportBox({
@@ -33,6 +36,8 @@ export function DataExportBox({
   onImportTemp,
   onImportTempFile,
   onInvalidImportFile,
+  onImportPermanentSheet,
+  onImportTempSheet,
 }: DataExportBoxProps) {
   const { t } = useUiLocale();
   const isExcel = format === 'excel';
@@ -44,6 +49,13 @@ export function DataExportBox({
   return (
     <div className="min-w-0 space-y-4 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] p-3 xl:p-4">
       <FormatTabs format={format} onFormatChange={onFormatChange} />
+
+      {isExcel ? (
+        <GoogleSheetImport
+          onImportPermanent={onImportPermanentSheet}
+          onImportTemp={onImportTempSheet}
+        />
+      ) : null}
 
       <div className="space-y-3">
         <DataPanel
